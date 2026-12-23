@@ -7,6 +7,8 @@
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
   padding: 1rem;
   text-align: center;
+  position: relative;
+  z-index: 1;
 }
 
 .auth h1 {
@@ -21,8 +23,10 @@
 }
 
 .control label {
+  display: block;
   color: #616161;
   font-weight: bold;
+  margin-bottom: 0.5rem;
   font-size: 0.75rem;
 }
 
@@ -49,8 +53,34 @@
   border-radius: 20px;
   padding: 0.5rem 2.5rem;
   width: 100%;
+  margin-bottom: 0.75rem;
 }
 
 .actions button:hover {
   background-color: #0b7ad1;
+}
+
+.actions .toggle {
+  background-color: #e8f0fe;
+  color: #0d6efd;
+  border: 1px solid #bcd4f6;
+}
+
+.actions .toggle:hover {
+  background-color: #d7e6fd;
+}
+
+.actions p {
+  color: #616161;
+}
+
+/* Auth Page */
+
+.welcome {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  font-size: 2rem;
+  color: #0d6efd;
 }

@@ -1,30 +1,42 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useContext } from "react";
 import classes from "./AuthForm.module.css";
+import AuthContext from "../../store/AuthContext";
 
 const FIREBASE_API_KEY = import.meta.env.VITE_FIREBASE_API_KEY;
 
 const AuthForm = () => {
+  const [isLogin, setIsLogin] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
 
   const emailInputRef = useRef();
   const passwordInputRef = useRef();
   const confirmPasswordInputRef = useRef();
 
+  const authCtx = useContext(AuthContext);
+
+  const switchAuthModeHandler = () => {
+    setIsLogin((prevState) => !prevState);
+  };
+
   const submitHandler = async (event) => {
     event.preventDefault();
 
     const enteredEmail = emailInputRef.current.value;
     const enteredPassword = passwordInputRef.current.value;
-    const enteredConfirmPassword = confirmPasswordInputRef.current.value;
 
-    if (enteredPassword !== enteredConfirmPassword) {
-      alert("Passwords do not match!");
-      return;
+    if (!isLogin) {
+      const enteredConfirmPassword = confirmPasswordInputRef.current.value;
+      if (enteredPassword !== enteredConfirmPassword) {
+        alert("Passwords do not match!");
+        return;
+      }
     }
 
     setIsLoading(true);
 
-    const url = `https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${FIREBASE_API_KEY}`;
+    const url = isLogin
+      ? `https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${FIREBASE_API_KEY}`
+      : `https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${FIREBASE_API_KEY}`;
 
     try {
       const response = await fetch(url, {
@@ -45,8 +57,14 @@ const AuthForm = () => {
         throw new Error(data.error.message || "Authentication failed!");
       }
 
-      console.log("User has successfully signed up");
-      alert("Account created successfully!");
+      if (isLogin) {
+        authCtx.login(data.idToken);
+        alert("Login successful!");
+        
+      } else {
+        console.log("User has successfully signed up");
+        alert("Account created successfully!");
+      }
     } catch (error) {
       alert(error.message || "Authentication failed!");
     } finally {
@@ -56,7 +74,7 @@ const AuthForm = () => {
 
   return (
     <section className={classes.auth}>
-      <h1>SignUp</h1>
+      <h1>{isLogin ? "Login" : "SignUp"}</h1>
 
       <form onSubmit={submitHandler}>
         <div className={classes.control}>
@@ -75,20 +93,33 @@ const AuthForm = () => {
           />
         </div>
 
-        <div className={classes.control}>
-          <label htmlFor="confirmPassword">Confirm Password</label>
-          <input
-            type="password"
-            id="confirmPassword"
-            required
-            minLength={6}
-            ref={confirmPasswordInputRef}
-          />
-        </div>
+        {!isLogin && (
+          <div className={classes.control}>
+            <label htmlFor="confirmPassword">Confirm Password</label>
+            <input
+              type="password"
+              id="confirmPassword"
+              required
+              minLength={6}
+              ref={confirmPasswordInputRef}
+            />
+          </div>
+        )}
 
         <div className={classes.actions}>
-          {!isLoading && <button type="submit">Sign up</button>}
+          {!isLoading && (
+            <button type="submit">{isLogin ? "Login" : "Sign up"}</button>
+          )}
           {isLoading && <p>Sending request...</p>}
+
+          <button
+            type="button"
+            className={classes.toggle}
+            onClick={switchAuthModeHandler}
+            disabled={isLoading}
+          >
+            {isLogin ? "Don't have an account? Sign up" : "Already have an account? Log in"}
+          </button>
         </div>
       </form>
     </section>
