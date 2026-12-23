@@ -6,7 +6,7 @@ import { MdDriveFileRenameOutline, MdOutlineAddAPhoto } from "react-icons/md";
 
 const FIREBASE_API_KEY = import.meta.env.VITE_FIREBASE_API_KEY;
 
-const Profile = ({ onComplete }) => {
+const Profile = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [profileData, setProfileData] = useState({ displayName: "", photoUrl: "" });
 
@@ -17,27 +17,11 @@ const Profile = ({ onComplete }) => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const fetchProfile = async () => {
-      const url = `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${FIREBASE_API_KEY}`;
-      try {
-        const response = await fetch(url, {
-          method: "POST",
-          body: JSON.stringify({ idToken: authCtx.token }),
-          headers: { "Content-Type": "application/json" },
-        });
-        const data = await response.json();
-        if (response.ok && data.users && data.users[0]) {
-          setProfileData({
-            displayName: data.users[0].displayName || "",
-            photoUrl: data.users[0].photoUrl || "",
-          });
-        }
-      } catch (error) {
-        console.error(error);
-      }
-    };
-    fetchProfile();
-  }, [authCtx.token]);
+    setProfileData({
+      displayName: authCtx.profile?.displayName || "",
+      photoUrl: authCtx.profile?.photoUrl || "",
+    });
+  }, [authCtx.profile]);
 
   const cancelHandler = () => {
     navigate("/");
@@ -75,8 +59,12 @@ const Profile = ({ onComplete }) => {
         authCtx.updateToken(data.idToken);
       }
 
+      authCtx.setProfile({
+        displayName: enteredName,
+        photoUrl: enteredPhotoUrl,
+      });
+
       alert("Profile updated successfully!");
-      onComplete();
       navigate("/");
     } catch (error) {
       alert(error.message || "Failed to update profile!");
@@ -86,12 +74,8 @@ const Profile = ({ onComplete }) => {
   };
 
   const totalFields = 2;
-
   const completedFields = [profileData.displayName, profileData.photoUrl].filter((field) => field.trim() !== "").length;
-
-  const completionPercentage = Math.round(
-    (completedFields / totalFields) * 100
-  );
+  const completionPercentage = Math.round((completedFields / totalFields) * 100);
 
   return (
     <div className={classes.profilePage}>
@@ -124,6 +108,7 @@ const Profile = ({ onComplete }) => {
               id="fullName"
               required
               defaultValue={profileData.displayName}
+              key={`name-${profileData.displayName}`}
               ref={nameInputRef}
             />
           </div>
@@ -136,6 +121,7 @@ const Profile = ({ onComplete }) => {
               id="photoUrl"
               required
               defaultValue={profileData.photoUrl}
+              key={`photo-${profileData.photoUrl}`}
               ref={photoInputRef}
             />
           </div>

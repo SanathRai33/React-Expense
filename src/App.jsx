@@ -1,15 +1,15 @@
-import { useContext, useState } from 'react';
+import { useContext } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import AuthContext from './store/AuthContext';
 import AuthForm from './components/Auth/AuthForm';
 import Profile from './pages/Profile';
-import './App.css';
 import CompleteProfile from './components/CompleteProfile';
+import './App.css';
 
 function App() {
   const authCtx = useContext(AuthContext);
   const isLoggedIn = authCtx.isLoggedIn;
-  const [isProfileComplete, setIsProfileComplete] = useState(false);
+  const isProfileComplete = authCtx.isProfileComplete;
 
   return (
     <div className="app">
@@ -22,16 +22,16 @@ function App() {
                 <div style={{ textAlign: 'center', marginTop: '5rem' }}>
                   <h1>Welcome to Expense Tracker</h1>
                 </div>
-              ) : (<CompleteProfile />)) : (<Navigate to="/login" />)
+              ) : (
+                <CompleteProfile />
+              )
+            ) : (
+              <Navigate to="/login" />
+            )
           }
         />
 
-        <Route
-          path="/profile"
-          element={
-            isLoggedIn ? (<Profile onComplete={() => setIsProfileComplete(true)} />) : (<Navigate to="/login" />)
-          }
-        />
+        <Route path="/profile" element={isLoggedIn ? <Profile /> : <Navigate to="/login" />} />
 
         <Route path="/login" element={!isLoggedIn ? <AuthForm /> : <Navigate to="/" />} />
 
