@@ -1,0 +1,129 @@
+.profilePage {
+  min-height: 100vh;
+  background-color: #ffffff;
+}
+
+.topBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.85rem 1.5rem;
+  border-bottom: 1px solid #dcdcdc;
+}
+
+.welcomeText {
+  font-style: italic;
+  font-size: 1rem;
+  color: #222;
+}
+
+.incompleteBanner {
+  background-color: #f3e8ff;
+  color: #333;
+  padding: 0.4rem 0.9rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-style: italic;
+}
+
+.completeLink {
+  background: none;
+  border: none;
+  color: #5b46e8;
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+  margin-left: 0.25rem;
+}
+
+.completeLink:hover {
+  text-decoration: underline;
+}
+
+.contactDetailsContainer {
+  max-width: 960px;
+  margin: 3rem auto 0;
+  padding: 0 1.5rem;
+}
+
+.headerRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.headerRow h2 {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: #222;
+}
+
+.cancelBtn {
+  background-color: #ffffff;
+  color: #d9534f;
+  border: 1px solid #d9534f;
+  border-radius: 4px;
+  padding: 0.35rem 0.8rem;
+  cursor: pointer;
+  font: inherit;
+}
+
+.cancelBtn:hover {
+  background-color: #fdf2f2;
+}
+
+.formRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.5rem 2.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid #cccccc;
+}
+
+.fieldGroup {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1;
+  min-width: 280px;
+}
+
+.icon {
+  font-size: 1.25rem;
+  color: #222;
+}
+
+.fieldGroup label {
+  font-weight: 500;
+  color: #222;
+  white-space: nowrap;
+}
+
+.fieldGroup input {
+  flex: 1;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid #999;
+  border-radius: 3px;
+  font: inherit;
+}
+
+.actionRow {
+  width: 100%;
+  margin-top: 0.5rem;
+}
+
+.updateBtn {
+  background-color: #c97b84;
+  color: #ffffff;
+  border: none;
+  border-radius: 4px;
+  padding: 0.45rem 1rem;
+  cursor: pointer;
+  font: inherit;
+}
+
+.updateBtn:hover {
+  background-color: #b56570;
+}

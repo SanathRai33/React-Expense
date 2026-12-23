@@ -4,6 +4,7 @@ const AuthContext = createContext({
   token: null,
   isLoggedIn: false,
   login: (token) => {},
+  updateToken: (token) => {},
 });
 
 export const AuthContextProvider = ({ children }) => {
@@ -16,10 +17,16 @@ export const AuthContextProvider = ({ children }) => {
     localStorage.setItem("token", token);
   };
 
+  const updateTokenHandler = (token) => {
+    setToken(token);
+    localStorage.setItem("token", token);
+  };
+
   const contextValue = {
     token,
     isLoggedIn: !!token,
     login: loginHandler,
+    updateToken: updateTokenHandler,
   };
 
   return (
