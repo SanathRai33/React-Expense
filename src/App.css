@@ -1,157 +1,26 @@
-
-.container {
-  max-width: 650px;
-  margin: 40px auto;
-  padding: 20px;
-  font-family: Arial, sans-serif;
-}
-
-h1 {
-  text-align: center;
-  margin-bottom: 25px;
-  color: #222;
-}
-
-.card,
-.total-card {
-  border: 1px solid #e5e5e5;
-  border-radius: 8px;
-  padding: 20px;
-  margin-bottom: 20px;
-  background: white;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-}
-
-.total-card {
-  background: #eaf8ef;
-  text-align: center;
-}
-
-.total-card p {
-  color: #555;
-  margin-bottom: 5px;
-}
-
-.total-card h2 {
-  color: #16a34a;
-  font-size: 28px;
-  margin: 8px 0;
-}
-
-.card h2 {
-  font-size: 20px;
-  margin-top: 0;
-  margin-bottom: 18px;
-}
-
-input {
-  display: block;
-  width: 100%;
+* {
   box-sizing: border-box;
-  padding: 12px;
-  margin-bottom: 12px;
-  border: 1px solid #ddd;
-  border-radius: 5px;
-  font-size: 15px;
+  margin: 0;
+  padding: 0;
 }
 
-input:focus {
-  outline: none;
-  border-color: #3b82f6;
+body {
+  font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background-color: #f7f9fc;
+  color: #333;
+  min-height: 100vh;
 }
 
-button {
-  padding: 12px;
-  border: none;
-  border-radius: 5px;
-  color: white;
-  cursor: pointer;
-  font-size: 15px;
+#root {
+  min-height: 100vh;
 }
 
-button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.manual-btn {
-  width: 100%;
-  background: #3b82f6;
-}
-
-.button-group {
+.app {
+  min-height: 100vh;
+  position: relative;
+  overflow: hidden;
   display: flex;
-  gap: 10px;
-}
-
-.ai-btn {
-  flex: 1;
-  background: #22c55e;
-}
-
-.voice-btn {
-  background: #9333ea;
-}
-
-.expense-item {
-  display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 12px;
-  border-bottom: 1px solid #eee;
-  padding: 14px 0;
-}
-
-.expense-item:last-child {
-  border-bottom: none;
-}
-
-.expense-item h3 {
-  margin: 0 0 6px;
-  font-size: 17px;
-}
-
-.expense-item p {
-  color: #666;
-  margin: 5px 0;
-}
-
-.expense-item small {
-  color: #888;
-}
-
-.expense-right {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 8px;
-}
-
-.expense-right strong {
-  white-space: nowrap;
-}
-
-.delete-btn {
-  background: #ef4444;
-  padding: 6px 10px;
-  font-size: 12px;
-}
-
-.empty {
-  color: #888;
-}
-
-@media (max-width: 600px) {
-  .container {
-    margin: 15px auto;
-    padding: 12px;
-  }
-
-  .button-group {
-    flex-direction: column;
-  }
-
-  .expense-item {
-    align-items: flex-start;
-  }
+  justify-content: center;
+  background-color: #f7f9fc;
 }
