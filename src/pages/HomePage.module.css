@@ -1,0 +1,86 @@
+.homePage {
+  min-height: 100vh;
+  background-color: #ffffff;
+}
+
+.topBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.85rem 1.5rem;
+  border-bottom: 1px solid #dcdcdc;
+  background-color: #ffffff;
+}
+
+.welcomeText {
+  font-style: italic;
+  font-size: 1rem;
+  color: #222;
+}
+
+.topBarRight {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.verifyBtn {
+  background-color: #0d8bf2;
+  color: #ffffff;
+  border: 1px solid #0d8bf2;
+  border-radius: 6px;
+  padding: 0.35rem 0.85rem;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.85rem;
+}
+
+.verifyBtn:hover {
+  background-color: #0b7ad1;
+}
+
+.verifyBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.verifiedText {
+  color: #2e7d32;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.sentText {
+  color: #0d8bf2;
+  font-size: 0.85rem;
+  font-style: italic;
+}
+
+.incompleteBanner {
+  background-color: #f3e8ff;
+  color: #333;
+  padding: 0.4rem 0.9rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-style: italic;
+}
+
+.completeLink {
+  background: none;
+  border: none;
+  color: #5b46e8;
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+  margin-left: 0.25rem;
+}
+
+.completeLink:hover {
+  text-decoration: underline;
+}
+
+.welcomeContainer {
+  display: flex;
+  justify-content: center;
+  margin-top: 5rem;
+}

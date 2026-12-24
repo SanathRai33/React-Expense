@@ -6,10 +6,12 @@ const AuthContext = createContext({
   token: null,
   isLoggedIn: false,
   isProfileComplete: false,
+  isEmailVerified: false,
   profile: { displayName: "", photoUrl: "" },
-  login: (token) => { },
-  updateToken: (token) => { },
-  setProfile: (profile) => { },
+  login: (token) => {},
+  updateToken: (token) => {},
+  setProfile: (profile) => {},
+  setEmailVerified: (status) => {},
 });
 
 export const AuthContextProvider = ({ children }) => {
@@ -20,6 +22,7 @@ export const AuthContextProvider = ({ children }) => {
     displayName: "",
     photoUrl: "",
   });
+  const [isEmailVerified, setIsEmailVerified] = useState(false);
 
   const loginHandler = (token) => {
     setToken(token);
@@ -33,6 +36,10 @@ export const AuthContextProvider = ({ children }) => {
 
   const setProfileHandler = (profile) => {
     setProfileState(profile);
+  };
+
+  const setEmailVerifiedHandler = (status) => {
+    setIsEmailVerified(status);
   };
 
   useEffect(() => {
@@ -52,6 +59,7 @@ export const AuthContextProvider = ({ children }) => {
             displayName: data.users[0].displayName || "",
             photoUrl: data.users[0].photoUrl || "",
           });
+          setIsEmailVerified(!!data.users[0].emailVerified);
         }
       } catch (error) {
         console.error(error);
@@ -65,10 +73,12 @@ export const AuthContextProvider = ({ children }) => {
     token,
     isLoggedIn: !!token,
     isProfileComplete: !!(profile.displayName && profile.photoUrl),
+    isEmailVerified,
     profile,
     login: loginHandler,
     updateToken: updateTokenHandler,
     setProfile: setProfileHandler,
+    setEmailVerified: setEmailVerifiedHandler,
   };
 
   return (

@@ -3,33 +3,17 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import AuthContext from './store/AuthContext';
 import AuthForm from './components/Auth/AuthForm';
 import Profile from './pages/Profile';
-import CompleteProfile from './components/CompleteProfile';
+import HomePage from './pages/HomePage';
 import './App.css';
 
 function App() {
   const authCtx = useContext(AuthContext);
   const isLoggedIn = authCtx.isLoggedIn;
-  const isProfileComplete = authCtx.isProfileComplete;
 
   return (
     <div className="app">
       <Routes>
-        <Route
-          path="/"
-          element={
-            isLoggedIn ? (
-              isProfileComplete ? (
-                <div style={{ textAlign: 'center', marginTop: '5rem' }}>
-                  <h1>Welcome to Expense Tracker</h1>
-                </div>
-              ) : (
-                <CompleteProfile />
-              )
-            ) : (
-              <Navigate to="/login" />
-            )
-          }
-        />
+        <Route path="/" element={isLoggedIn ? <HomePage /> : <Navigate to="/login" />} />
 
         <Route path="/profile" element={isLoggedIn ? <Profile /> : <Navigate to="/login" />} />
 

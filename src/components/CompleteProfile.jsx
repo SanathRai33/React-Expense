@@ -1,20 +1,87 @@
-import React from 'react'
+import { useState, useContext } from "react";
+import { useNavigate } from "react-router-dom";
+import AuthContext from "../store/AuthContext";
+import classes from "../pages/Profile.module.css";
 
-export default function CompleteProfile() {
+const FIREBASE_API_KEY = import.meta.env.VITE_FIREBASE_API_KEY;
+
+const CompleteProfile = () => {
+    const [isSending, setIsSending] = useState(false);
+    const [isVerified, setIsVerified] = useState(false);
+    const authCtx = useContext(AuthContext);
+    const navigate = useNavigate();
+
+    const verifyEmailHandler = async () => {
+        setIsSending(true);
+
+        const url = `https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=${FIREBASE_API_KEY}`;
+
+        try {
+            const response = await fetch(url, {
+                method: "POST",
+                body: JSON.stringify({
+                    requestType: "VERIFY_EMAIL",
+                    idToken: authCtx.token,
+                }),
+                headers: {
+                    "Content-Type": "application/json",
+                },
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                const errorMessage = data.error.message;
+                if (errorMessage === "EMAIL_NOT_FOUND") {
+                    throw new Error("Email not found!");
+                } else if (errorMessage === "INVALID_ID_TOKEN") {
+                    throw new Error("Invalid token. Please login again.");
+                } else if (errorMessage === "USER_NOT_FOUND") {
+                    throw new Error("User not found!");
+                } else if (errorMessage === "TOO_MANY_ATTEMPTS_TRY_LATER") {
+                    throw new Error("Too many attempts. Try again later.");
+                } else {
+                    throw new Error(errorMessage || "Failed to send verification email!");
+                }
+            }
+
+            alert("Verification email sent! Check your inbox and click the link to verify.");
+            setIsVerified(true);
+        } catch (error) {
+            alert(error.message || "Failed to send verification email!");
+        } finally {
+            setIsSending(false);
+        }
+    };
+
     return (
-        <div className="home-page">
-            <header className="home-header">
-                <span className="home-welcome">Welcome to Expense Tracker!!!</span>
-                <div className="home-incomplete">
-                    Your profile is Incomplete.
-                    <button
-                        className="home-complete-link"
-                        onClick={() => (window.location.href = '/profile')}
-                    >
-                        Complete now
-                    </button>
+        <div className={classes.completeProfilePage}>
+            <div className={classes.topBar}>
+                <span className={classes.welcomeText}>Welcome to Expense Tracker!!!</span>
+                <div className={classes.topBarRight}>
+                    {!isVerified && (
+                        <button
+                            className={classes.verifyBtn}
+                            onClick={verifyEmailHandler}
+                            disabled={isSending}
+                        >
+                            {isSending ? "Sending..." : "Verify Email"}
+                        </button>
+                    )}
+                    {isVerified && <span className={classes.verifiedText}>Email Sent!</span>}
+                    <div className={classes.incompleteBanner}>
+                        Your profile is Incomplete.
+                        <button
+                            className={classes.completeLink}
+                            onClick={() => navigate("/profile")}
+                        >
+                            Complete now
+                        </button>
+                    </div>
                 </div>
-            </header>
+            </div>
         </div>
-    )
-}
+    );
+};
+
+export default CompleteProfile;
