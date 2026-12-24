@@ -1,4 +1,5 @@
 import { useState, useRef, useContext } from "react";
+import { useNavigate } from "react-router-dom";
 import classes from "./AuthForm.module.css";
 import AuthContext from "../../store/AuthContext";
 
@@ -13,9 +14,14 @@ const AuthForm = () => {
   const confirmPasswordInputRef = useRef();
 
   const authCtx = useContext(AuthContext);
+  const navigate = useNavigate();
 
   const switchAuthModeHandler = () => {
     setIsLogin((prevState) => !prevState);
+  };
+
+  const forgotPasswordHandler = () => {
+    navigate("/forgot-password");
   };
 
   const submitHandler = async (event) => {
@@ -60,7 +66,6 @@ const AuthForm = () => {
       if (isLogin) {
         authCtx.login(data.idToken);
         alert("Login successful!");
-        
       } else {
         console.log("User has successfully signed up");
         alert("Account created successfully!");
@@ -111,6 +116,17 @@ const AuthForm = () => {
             <button type="submit">{isLogin ? "Login" : "Sign up"}</button>
           )}
           {isLoading && <p>Sending request...</p>}
+
+          {isLogin && (
+            <button
+              type="button"
+              className={classes.toggle}
+              onClick={forgotPasswordHandler}
+              disabled={isLoading}
+            >
+              Forgot password?
+            </button>
+          )}
 
           <button
             type="button"

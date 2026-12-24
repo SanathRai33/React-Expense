@@ -4,6 +4,7 @@ import AuthContext from './store/AuthContext';
 import AuthForm from './components/Auth/AuthForm';
 import Profile from './pages/Profile';
 import HomePage from './pages/HomePage';
+import ForgotPassword from './pages/ForgotPassword';
 import './App.css';
 
 function App() {
@@ -18,6 +19,8 @@ function App() {
         <Route path="/profile" element={isLoggedIn ? <Profile /> : <Navigate to="/login" />} />
 
         <Route path="/login" element={!isLoggedIn ? <AuthForm /> : <Navigate to="/" />} />
+
+        <Route path="/forgot-password" element={!isLoggedIn ? <ForgotPassword /> : <Navigate to="/" />} />
 
         <Route path="*" element={<Navigate to="/" />} />
       </Routes>
