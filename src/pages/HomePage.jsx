@@ -55,6 +55,11 @@ const HomePage = () => {
     }
   };
 
+  const logoutHandler = () => {
+    authCtx.logout();
+    navigate("/login");
+  };
+
   return (
     <div className={classes.homePage}>
       <div className={classes.topBar}>
@@ -82,6 +87,10 @@ const HomePage = () => {
           {emailSent && !authCtx.isEmailVerified && (
             <span className={classes.sentText}>Check your email to verify</span>
           )}
+
+          <button className={classes.logoutBtn} onClick={logoutHandler}>
+            Logout
+          </button>
 
           {!authCtx.isProfileComplete && (
             <div className={classes.incompleteBanner}>

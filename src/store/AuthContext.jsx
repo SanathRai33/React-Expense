@@ -8,10 +8,11 @@ const AuthContext = createContext({
   isProfileComplete: false,
   isEmailVerified: false,
   profile: { displayName: "", photoUrl: "" },
-  login: (token) => {},
-  updateToken: (token) => {},
-  setProfile: (profile) => {},
-  setEmailVerified: (status) => {},
+  login: (token) => { },
+  logout: () => { },
+  updateToken: (token) => { },
+  setProfile: (profile) => { },
+  setEmailVerified: (status) => { },
 });
 
 export const AuthContextProvider = ({ children }) => {
@@ -27,6 +28,13 @@ export const AuthContextProvider = ({ children }) => {
   const loginHandler = (token) => {
     setToken(token);
     localStorage.setItem("token", token);
+  };
+
+  const logoutHandler = () => {
+    setToken(null);
+    setProfileState({ displayName: "", photoUrl: "" });
+    setIsEmailVerified(false);
+    localStorage.removeItem("token");
   };
 
   const updateTokenHandler = (token) => {
@@ -76,6 +84,7 @@ export const AuthContextProvider = ({ children }) => {
     isEmailVerified,
     profile,
     login: loginHandler,
+    logout: logoutHandler,
     updateToken: updateTokenHandler,
     setProfile: setProfileHandler,
     setEmailVerified: setEmailVerifiedHandler,

@@ -56,6 +56,21 @@
   font-style: italic;
 }
 
+.logoutBtn {
+  background-color: #ffffff;
+  color: #d9534f;
+  border: 1px solid #d9534f;
+  border-radius: 6px;
+  padding: 0.35rem 0.85rem;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.85rem;
+}
+
+.logoutBtn:hover {
+  background-color: #fdf2f2;
+}
+
 .incompleteBanner {
   background-color: #f3e8ff;
   color: #333;

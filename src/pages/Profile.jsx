@@ -23,8 +23,8 @@ const Profile = () => {
       displayName: authCtx.profile?.displayName || "",
       photoUrl: authCtx.profile?.photoUrl || "",
     });
-    setIsVerified(authCtx.isEmailVerified)
-  }, [authCtx.profile]);
+    setIsVerified(authCtx.isEmailVerified);
+  }, [authCtx.profile, authCtx.isEmailVerified]);
 
   const verifyEmailHandler = async () => {
     setIsSending(true);
@@ -67,6 +67,11 @@ const Profile = () => {
     } finally {
       setIsSending(false);
     }
+  };
+
+  const logoutHandler = () => {
+    authCtx.logout();
+    navigate("/login");
   };
 
   const cancelHandler = () => {
@@ -132,7 +137,7 @@ const Profile = () => {
           Winners never quit, Quitters never win.
         </span>
         <div className={classes.topBarRight}>
-          {!isVerified && (
+          {!isVerified ? (
             <button
               className={classes.verifyBtn}
               onClick={verifyEmailHandler}
@@ -140,8 +145,12 @@ const Profile = () => {
             >
               {isSending ? "Sending..." : "Verify Email"}
             </button>
+          ) : (
+            <span className={classes.verifiedText}>Email Verified</span>
           )}
-          {isVerified && <span className={classes.verifiedText}>Email Sent!</span>}
+          <button className={classes.logoutBtn} onClick={logoutHandler}>
+            Logout
+          </button>
           {completionPercentage < 100 && (
             <div className={classes.incompleteBanner}>
               Your Profile is <strong>{completionPercentage}%</strong> completed.
