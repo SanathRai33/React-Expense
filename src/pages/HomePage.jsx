@@ -1,116 +1,115 @@
-import { useState, useContext } from "react";
-import { useNavigate } from "react-router-dom";
-import AuthContext from "../store/AuthContext";
+import { useState, useRef } from "react";
 import classes from "./HomePage.module.css";
 
-const FIREBASE_API_KEY = import.meta.env.VITE_FIREBASE_API_KEY;
-
 const HomePage = () => {
-  const [isSending, setIsSending] = useState(false);
-  const [emailSent, setEmailSent] = useState(false);
+  const [expenses, setExpenses] = useState([]);
 
-  const authCtx = useContext(AuthContext);
-  const navigate = useNavigate();
+  const amountInputRef = useRef();
+  const descriptionInputRef = useRef();
+  const categoryInputRef = useRef();
 
-  const verifyEmailHandler = async () => {
-    setIsSending(true);
+  const addExpenseHandler = (event) => {
+    event.preventDefault();
 
-    const url = `https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=${FIREBASE_API_KEY}`;
+    const enteredAmount = amountInputRef.current.value;
+    const enteredDescription = descriptionInputRef.current.value;
+    const enteredCategory = categoryInputRef.current.value;
 
-    try {
-      const response = await fetch(url, {
-        method: "POST",
-        body: JSON.stringify({
-          requestType: "VERIFY_EMAIL",
-          idToken: authCtx.token,
-        }),
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        const errorMessage = data.error.message;
-        if (errorMessage === "EMAIL_NOT_FOUND") {
-          throw new Error("Email not found!");
-        } else if (errorMessage === "INVALID_ID_TOKEN") {
-          throw new Error("Invalid token. Please login again.");
-        } else if (errorMessage === "USER_NOT_FOUND") {
-          throw new Error("User not found!");
-        } else if (errorMessage === "TOO_MANY_ATTEMPTS_TRY_LATER") {
-          throw new Error("Too many attempts. Try again later.");
-        } else {
-          throw new Error(errorMessage || "Failed to send verification email!");
-        }
-      }
-
-      alert("Verification email sent! Check your inbox and click the link to verify.");
-      setEmailSent(true);
-    } catch (error) {
-      alert(error.message || "Failed to send verification email!");
-    } finally {
-      setIsSending(false);
+    if (!enteredAmount || !enteredDescription || !enteredCategory) {
+      alert("Please fill all fields!");
+      return;
     }
-  };
 
-  const logoutHandler = () => {
-    authCtx.logout();
-    navigate("/login");
+    const newExpense = {
+      id: Date.now().toString(),
+      amount: Number(enteredAmount),
+      description: enteredDescription,
+      category: enteredCategory,
+    };
+
+    setExpenses((prevExpenses) => [newExpense, ...prevExpenses]);
+
+    amountInputRef.current.value = "";
+    descriptionInputRef.current.value = "";
+    categoryInputRef.current.value = "";
   };
 
   return (
     <div className={classes.homePage}>
-      <div className={classes.topBar}>
-        <span className={classes.welcomeText}>
-          {authCtx.isProfileComplete
-            ? "Welcome to Expense Tracker"
-            : "Welcome to Expense Tracker!!!"}
-        </span>
+      <div className={classes.mainContainer}>
+        <div className={classes.expenseCard}>
+          <h2>Add Expense</h2>
 
-        <div className={classes.topBarRight}>
-          {!authCtx.isEmailVerified && (
-            <button
-              className={classes.verifyBtn}
-              onClick={verifyEmailHandler}
-              disabled={isSending}
-            >
-              {isSending ? "Sending..." : "Verify Email"}
-            </button>
-          )}
-
-          {authCtx.isEmailVerified && (
-            <span className={classes.verifiedText}>Email Verified</span>
-          )}
-
-          {emailSent && !authCtx.isEmailVerified && (
-            <span className={classes.sentText}>Check your email to verify</span>
-          )}
-
-          <button className={classes.logoutBtn} onClick={logoutHandler}>
-            Logout
-          </button>
-
-          {!authCtx.isProfileComplete && (
-            <div className={classes.incompleteBanner}>
-              Your profile is Incomplete.
-              <button
-                className={classes.completeLink}
-                onClick={() => navigate("/profile")}
-              >
-                Complete now
-              </button>
+          <form onSubmit={addExpenseHandler} className={classes.expenseForm}>
+            <div className={classes.field}>
+              <label htmlFor="amount">Money Spent</label>
+              <input
+                type="number"
+                id="amount"
+                min="1"
+                step="any"
+                required
+                ref={amountInputRef}
+              />
             </div>
+
+            <div className={classes.field}>
+              <label htmlFor="description">Description</label>
+              <input
+                type="text"
+                id="description"
+                required
+                ref={descriptionInputRef}
+              />
+            </div>
+
+            <div className={classes.field}>
+              <label htmlFor="category">Category</label>
+              <select id="category" required ref={categoryInputRef} defaultValue="">
+                <option value="" disabled>
+                  Select category
+                </option>
+                <option value="Food">Food</option>
+                <option value="Petrol">Petrol</option>
+                <option value="Salary">Salary</option>
+                <option value="Shopping">Shopping</option>
+                <option value="Bills">Bills</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <button type="submit" className={classes.addBtn}>
+              Add Expense
+            </button>
+          </form>
+        </div>
+
+        <div className={classes.expenseCard}>
+          <h2>Your Expenses</h2>
+
+          {expenses.length === 0 ? (
+            <p className={classes.emptyText}>No expenses added yet.</p>
+          ) : (
+            <ul className={classes.expenseList}>
+              {expenses.map((expense) => (
+                <li key={expense.id} className={classes.expenseItem}>
+                  <div className={classes.expenseItemLeft}>
+                    <span className={classes.expenseCategory}>
+                      {expense.category}
+                    </span>
+                    <span className={classes.expenseDescription}>
+                      {expense.description}
+                    </span>
+                  </div>
+                  <span className={classes.expenseAmount}>
+                    ₹ {expense.amount}
+                  </span>
+                </li>
+              ))}
+            </ul>
           )}
         </div>
       </div>
-
-      {authCtx.isProfileComplete && (
-        <div className={classes.welcomeContainer}>
-          <h1>Welcome to Expense Tracker</h1>
-        </div>
-      )}
     </div>
   );
 };

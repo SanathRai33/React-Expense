@@ -6,7 +6,7 @@
 
 body {
   font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  background-color: #ffffff;
+  background-color: #f8f9fc;
   color: #222;
   min-height: 100vh;
 }
@@ -17,6 +17,5 @@ body {
 
 .app {
   min-height: 100vh;
-  position: relative;
-  background-color: #ffffff;
+  background-color: #f8f9fc;
 }

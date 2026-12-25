@@ -2,6 +2,7 @@ import { useContext } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import AuthContext from './store/AuthContext';
 import AuthForm from './components/Auth/AuthForm';
+import Navbar from './components/Layout/Navbar';
 import Profile from './pages/Profile';
 import HomePage from './pages/HomePage';
 import ForgotPassword from './pages/ForgotPassword';
@@ -13,6 +14,8 @@ function App() {
 
   return (
     <div className="app">
+      {isLoggedIn && <Navbar />}
+
       <Routes>
         <Route path="/" element={isLoggedIn ? <HomePage /> : <Navigate to="/login" />} />
 

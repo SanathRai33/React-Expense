@@ -1,39 +1,6 @@
-.profilePage,
-.completeProfilePage {
-  min-height: 100vh;
-  background-color: #ffffff;
-}
-
-.welcomeText {
-  font-style: italic;
-  font-size: 1rem;
-  color: #222;
-}
-
-.verifyBtn {
-  background-color: #0d8bf2;
-  color: #ffffff;
-  border: 1px solid #0d8bf2;
-  border-radius: 6px;
-  padding: 0.35rem 0.85rem;
-  cursor: pointer;
-  font: inherit;
-  font-size: 0.85rem;
-}
-
-.verifyBtn:hover {
-  background-color: #0b7ad1;
-}
-
-.verifyBtn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.verifiedText {
-  color: #2e7d32;
-  font-size: 0.85rem;
-  font-weight: 500;
+.profilePage {
+  min-height: calc(100vh - 60px);
+  background-color: #f8f9fc;
 }
 
 .contactDetailsContainer {
@@ -108,6 +75,9 @@
 .actionRow {
   width: 100%;
   margin-top: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
 }
 
 .updateBtn {
@@ -124,63 +94,7 @@
   background-color: #b56570;
 }
 
-/* Complete Profile */
-
-
-.topBar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0.85rem 1.5rem;
-  border-bottom: 1px solid #dcdcdc;
-  background-color: #ffffff;
-}
-
-.topBarRight {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-
-.incompleteBanner {
-  background-color: #f3e8ff;
-  color: #333;
-  padding: 0.4rem 0.9rem;
-  border-radius: 8px;
+.percentageText {
   font-size: 0.85rem;
-  font-style: italic;
+  color: #444;
 }
-
-.completeLink {
-  background: none;
-  border: none;
-  color: #5b46e8;
-  cursor: pointer;
-  font: inherit;
-  padding: 0;
-  margin-left: 0.25rem;
-}
-
-.completeLink:hover {
-  text-decoration: underline;
-}
-
-
-/* Logout */
-
-.logoutBtn {
-  background-color: #ffffff;
-  color: #d9534f;
-  border: 1px solid #d9534f;
-  border-radius: 6px;
-  padding: 0.35rem 0.85rem;
-  cursor: pointer;
-  font: inherit;
-  font-size: 0.85rem;
-}
-
-.logoutBtn:hover {
-  background-color: #fdf2f2;
-}
-
-
