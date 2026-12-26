@@ -67,6 +67,28 @@
   background-color: #0b7ad1;
 }
 
+.cancelBtn {
+  grid-column: 1 / -1;
+  justify-self: flex-start;
+  background-color: #ffffff;
+  color: #d9534f;
+  border: 1px solid #d9534f;
+  border-radius: 20px;
+  padding: 0.55rem 2rem;
+  cursor: pointer;
+  font: inherit;
+}
+
+.cancelBtn:hover {
+  background-color: #fdf2f2;
+}
+
+.loadingText {
+  grid-column: 1 / -1;
+  color: #555;
+  font-style: italic;
+}
+
 .expenseList {
   list-style: none;
   display: flex;
@@ -106,10 +128,51 @@
   color: #222;
 }
 
+.expenseItemRight {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
 .expenseAmount {
   font-size: 1rem;
   font-weight: 700;
   color: #0d8bf2;
+}
+
+.expenseActions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.editBtn {
+  background-color: #f3e8ff;
+  color: #5b46e8;
+  border: 1px solid #d8b4fe;
+  border-radius: 4px;
+  padding: 0.3rem 0.65rem;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8rem;
+}
+
+.editBtn:hover {
+  background-color: #e9d5ff;
+}
+
+.deleteBtn {
+  background-color: #fdecec;
+  color: #d9534f;
+  border: 1px solid #f5c2c7;
+  border-radius: 4px;
+  padding: 0.3rem 0.65rem;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8rem;
+}
+
+.deleteBtn:hover {
+  background-color: #fbd5d5;
 }
 
 .emptyText {

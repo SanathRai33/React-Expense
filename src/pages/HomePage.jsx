@@ -7,6 +7,7 @@ const FIREBASE_DB_URL = import.meta.env.VITE_FIREBASE_DB_URL;
 const HomePage = () => {
   const [expenses, setExpenses] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [editingId, setEditingId] = useState(null);
 
   const amountInputRef = useRef();
   const descriptionInputRef = useRef();
@@ -14,8 +15,14 @@ const HomePage = () => {
 
   const authCtx = useContext(AuthContext);
 
+  const getUserKey = () => {
+    return authCtx.token
+      .split(".")[1]
+      .replace(/[-_]/g, (c) => (c === "-" ? "+" : "/"));
+  };
+
   const fetchExpenses = async () => {
-    const userKey = authCtx.token.split(".")[1].replace(/[-_]/g, (c) => (c === "-" ? "+" : "/"));
+    const userKey = getUserKey();
     const url = `${FIREBASE_DB_URL}/expenses/${userKey}.json`;
 
     try {
@@ -57,7 +64,7 @@ const HomePage = () => {
       category: enteredCategory,
     };
 
-    const userKey = authCtx.token.split(".")[1].replace(/[-_]/g, (c) => (c === "-" ? "+" : "/"));
+    const userKey = getUserKey();
     const url = `${FIREBASE_DB_URL}/expenses/${userKey}.json`;
 
     setIsLoading(true);
@@ -92,13 +99,105 @@ const HomePage = () => {
     }
   };
 
+  const deleteExpenseHandler = async (id) => {
+    const userKey = getUserKey();
+    const url = `${FIREBASE_DB_URL}/expenses/${userKey}/${id}.json`;
+
+    try {
+      const response = await fetch(url, {
+        method: "DELETE",
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to delete expense!");
+      }
+
+      setExpenses((prevExpenses) =>
+        prevExpenses.filter((expense) => expense.id !== id)
+      );
+      console.log("Expense successfuly deleted");
+    } catch (error) {
+      alert(error.message || "Failed to delete expense!");
+    }
+  };
+
+  const startEditHandler = (expense) => {
+    setEditingId(expense.id);
+    amountInputRef.current.value = expense.amount;
+    descriptionInputRef.current.value = expense.description;
+    categoryInputRef.current.value = expense.category;
+  };
+
+  const cancelEditHandler = () => {
+    setEditingId(null);
+    amountInputRef.current.value = "";
+    descriptionInputRef.current.value = "";
+    categoryInputRef.current.value = "";
+  };
+
+  const updateExpenseHandler = async (event) => {
+    event.preventDefault();
+
+    const enteredAmount = amountInputRef.current.value;
+    const enteredDescription = descriptionInputRef.current.value;
+    const enteredCategory = categoryInputRef.current.value;
+
+    if (!enteredAmount || !enteredDescription || !enteredCategory) {
+      alert("Please fill all fields!");
+      return;
+    }
+
+    const updatedExpense = {
+      amount: Number(enteredAmount),
+      description: enteredDescription,
+      category: enteredCategory,
+    };
+
+    const userKey = getUserKey();
+    const url = `${FIREBASE_DB_URL}/expenses/${userKey}/${editingId}.json`;
+
+    setIsLoading(true);
+
+    try {
+      const response = await fetch(url, {
+        method: "PUT",
+        body: JSON.stringify(updatedExpense),
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to update expense!");
+      }
+
+      setExpenses((prevExpenses) =>
+        prevExpenses.map((expense) =>
+          expense.id === editingId ? { id: editingId, ...updatedExpense } : expense
+        )
+      );
+
+      setEditingId(null);
+      amountInputRef.current.value = "";
+      descriptionInputRef.current.value = "";
+      categoryInputRef.current.value = "";
+    } catch (error) {
+      alert(error.message || "Failed to update expense!");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
     <div className={classes.homePage}>
       <div className={classes.mainContainer}>
         <div className={classes.expenseCard}>
-          <h2>Add Expense</h2>
+          <h2>{editingId ? "Edit Expense" : "Add Expense"}</h2>
 
-          <form onSubmit={addExpenseHandler} className={classes.expenseForm}>
+          <form
+            onSubmit={editingId ? updateExpenseHandler : addExpenseHandler}
+            className={classes.expenseForm}
+          >
             <div className={classes.field}>
               <label htmlFor="amount">Money Spent</label>
               <input
@@ -138,10 +237,20 @@ const HomePage = () => {
 
             {!isLoading && (
               <button type="submit" className={classes.addBtn}>
-                Add Expense
+                {editingId ? "Update Expense" : "Add Expense"}
               </button>
             )}
             {isLoading && <p className={classes.loadingText}>Saving...</p>}
+
+            {editingId && !isLoading && (
+              <button
+                type="button"
+                className={classes.cancelBtn}
+                onClick={cancelEditHandler}
+              >
+                Cancel
+              </button>
+            )}
           </form>
         </div>
 
@@ -162,9 +271,25 @@ const HomePage = () => {
                       {expense.description}
                     </span>
                   </div>
-                  <span className={classes.expenseAmount}>
-                    ₹ {expense.amount}
-                  </span>
+                  <div className={classes.expenseItemRight}>
+                    <span className={classes.expenseAmount}>
+                      ₹ {expense.amount}
+                    </span>
+                    <div className={classes.expenseActions}>
+                      <button
+                        className={classes.editBtn}
+                        onClick={() => startEditHandler(expense)}
+                      >
+                        Edit
+                      </button>
+                      <button
+                        className={classes.deleteBtn}
+                        onClick={() => deleteExpenseHandler(expense.id)}
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </div>
                 </li>
               ))}
             </ul>
