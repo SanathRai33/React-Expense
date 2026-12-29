@@ -1,27 +1,33 @@
-import { useState, useRef, useContext, useEffect } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import AuthContext from "../store/AuthContext";
+import { useDispatch, useSelector } from "react-redux";
+import { authActions } from "../store/auth";
 import classes from "./Profile.module.css";
 import { MdDriveFileRenameOutline, MdOutlineAddAPhoto } from "react-icons/md";
 
 const FIREBASE_API_KEY = import.meta.env.VITE_FIREBASE_API_KEY;
+const EXPIRATION_TIME = 5 * 60 * 1000;
 
 const Profile = () => {
   const [isLoading, setIsLoading] = useState(false);
-  const [profileData, setProfileData] = useState({ displayName: "", photoUrl: "" });
+  const [profileData, setProfileData] = useState({
+    displayName: "",
+    photoUrl: "",
+  });
 
   const nameInputRef = useRef();
   const photoInputRef = useRef();
 
-  const authCtx = useContext(AuthContext);
+  const dispatch = useDispatch();
   const navigate = useNavigate();
+  const auth = useSelector((state) => state.auth);
 
   useEffect(() => {
     setProfileData({
-      displayName: authCtx.profile?.displayName || "",
-      photoUrl: authCtx.profile?.photoUrl || "",
+      displayName: auth.profile?.displayName || "",
+      photoUrl: auth.profile?.photoUrl || "",
     });
-  }, [authCtx.profile]);
+  }, [auth.profile]);
 
   const cancelHandler = () => {
     navigate("/");
@@ -41,7 +47,7 @@ const Profile = () => {
       const response = await fetch(url, {
         method: "POST",
         body: JSON.stringify({
-          idToken: authCtx.token,
+          idToken: auth.token,
           displayName: enteredName,
           photoUrl: enteredPhotoUrl,
           returnSecureToken: true,
@@ -56,13 +62,20 @@ const Profile = () => {
       }
 
       if (data.idToken) {
-        authCtx.updateToken(data.idToken);
+        dispatch(
+          authActions.updateToken({
+            token: data.idToken,
+            expirationTime: Date.now() + EXPIRATION_TIME,
+          })
+        );
       }
 
-      authCtx.setProfile({
-        displayName: enteredName,
-        photoUrl: enteredPhotoUrl,
-      });
+      dispatch(
+        authActions.setProfile({
+          displayName: enteredName,
+          photoUrl: enteredPhotoUrl,
+        })
+      );
 
       alert("Profile updated successfully!");
       navigate("/");
@@ -74,10 +87,13 @@ const Profile = () => {
   };
 
   const totalFields = 2;
-  const completedFields = [profileData.displayName, profileData.photoUrl].filter(
-    (field) => field.trim() !== ""
-  ).length;
-  const completionPercentage = Math.round((completedFields / totalFields) * 100);
+  const completedFields = [
+    profileData.displayName,
+    profileData.photoUrl,
+  ].filter((field) => field.trim() !== "").length;
+  const completionPercentage = Math.round(
+    (completedFields / totalFields) * 100
+  );
 
   return (
     <div className={classes.profilePage}>
@@ -125,7 +141,8 @@ const Profile = () => {
             {isLoading && <p>Updating...</p>}
             {completionPercentage < 100 && (
               <p className={classes.percentageText}>
-                Your Profile is <strong>{completionPercentage}%</strong> completed.
+                Your Profile is <strong>{completionPercentage}%</strong>{" "}
+                completed.
               </p>
             )}
           </div>

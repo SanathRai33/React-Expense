@@ -1,9 +1,12 @@
-import { useState, useRef, useContext } from "react";
+// src/components/Auth/AuthForm.jsx
+import { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
 import classes from "./AuthForm.module.css";
-import AuthContext from "../../store/AuthContext";
+import { authActions } from "../../store/auth";
 
 const FIREBASE_API_KEY = import.meta.env.VITE_FIREBASE_API_KEY;
+const EXPIRATION_TIME = 5 * 60 * 1000;
 
 const AuthForm = () => {
   const [isLogin, setIsLogin] = useState(true);
@@ -13,7 +16,7 @@ const AuthForm = () => {
   const passwordInputRef = useRef();
   const confirmPasswordInputRef = useRef();
 
-  const authCtx = useContext(AuthContext);
+  const dispatch = useDispatch();
   const navigate = useNavigate();
 
   const switchAuthModeHandler = () => {
@@ -64,10 +67,16 @@ const AuthForm = () => {
       }
 
       if (isLogin) {
-        authCtx.login(data.idToken);
+        const expirationTime = Date.now() + EXPIRATION_TIME;
+        dispatch(
+          authActions.login({
+            token: data.idToken,
+            userId: data.localId,
+            expirationTime,
+          })
+        );
         alert("Login successful!");
       } else {
-        console.log("User has successfully signed up");
         alert("Account created successfully!");
       }
     } catch (error) {
@@ -134,7 +143,9 @@ const AuthForm = () => {
             onClick={switchAuthModeHandler}
             disabled={isLoading}
           >
-            {isLogin ? "Don't have an account? Sign up" : "Already have an account? Log in"}
+            {isLogin
+              ? "Don't have an account? Sign up"
+              : "Already have an account? Log in"}
           </button>
         </div>
       </form>

@@ -1,13 +1,16 @@
-import { useContext } from "react";
+// src/components/Layout/Navbar.jsx
+import { useDispatch, useSelector } from "react-redux";
 import { NavLink, useNavigate } from "react-router-dom";
-import AuthContext from "../../store/AuthContext";
+import { authActions } from "../../store/auth";
+import { expenseActions } from "../../store/expenses";
 import classes from "./Navbar.module.css";
 
 const FIREBASE_API_KEY = import.meta.env.VITE_FIREBASE_API_KEY;
 
 const Navbar = () => {
-    const authCtx = useContext(AuthContext);
+    const dispatch = useDispatch();
     const navigate = useNavigate();
+    const auth = useSelector((state) => state.auth);
 
     const verifyEmailHandler = async () => {
         const url = `https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=${FIREBASE_API_KEY}`;
@@ -16,7 +19,7 @@ const Navbar = () => {
                 method: "POST",
                 body: JSON.stringify({
                     requestType: "VERIFY_EMAIL",
-                    idToken: authCtx.token,
+                    idToken: auth.token,
                 }),
                 headers: { "Content-Type": "application/json" },
             });
@@ -31,9 +34,14 @@ const Navbar = () => {
     };
 
     const logoutHandler = () => {
-        authCtx.logout();
+        dispatch(authActions.logout());
+        dispatch(expenseActions.clearExpenses());
         navigate("/login");
     };
+
+    const isProfileComplete = !!(
+        auth.profile.displayName && auth.profile.photoUrl
+    );
 
     return (
         <header className={classes.navbar}>
@@ -63,9 +71,8 @@ const Navbar = () => {
                 </nav>
             </div>
 
-
             <div className={classes.navRight}>
-                {!authCtx.isProfileComplete && (
+                {!isProfileComplete && (
                     <div className={classes.incompleteBanner}>
                         Your profile is Incomplete.
                         <button
@@ -77,8 +84,7 @@ const Navbar = () => {
                     </div>
                 )}
 
-
-                {!authCtx.isEmailVerified ? (
+                {!auth.isEmailVerified ? (
                     <button className={classes.verifyBtn} onClick={verifyEmailHandler}>
                         Verify Email
                     </button>

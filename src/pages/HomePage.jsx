@@ -1,11 +1,11 @@
-import { useState, useRef, useEffect, useContext } from "react";
-import AuthContext from "../store/AuthContext";
+import { useState, useRef, useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { expenseActions } from "../store/expenses";
 import classes from "./HomePage.module.css";
 
 const FIREBASE_DB_URL = import.meta.env.VITE_FIREBASE_DB_URL;
 
 const HomePage = () => {
-  const [expenses, setExpenses] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [editingId, setEditingId] = useState(null);
 
@@ -13,17 +13,14 @@ const HomePage = () => {
   const descriptionInputRef = useRef();
   const categoryInputRef = useRef();
 
-  const authCtx = useContext(AuthContext);
-
-  const getUserKey = () => {
-    return authCtx.token
-      .split(".")[1]
-      .replace(/[-_]/g, (c) => (c === "-" ? "+" : "/"));
-  };
+  const dispatch = useDispatch();
+  const token = useSelector((state) => state.auth.token);
+  const userId = useSelector((state) => state.auth.userId);
+  const expenses = useSelector((state) => state.expenses.items);
+  const totalAmount = useSelector((state) => state.expenses.totalAmount);
 
   const fetchExpenses = async () => {
-    const userKey = getUserKey();
-    const url = `${FIREBASE_DB_URL}/expenses/${userKey}.json`;
+    const url = `${FIREBASE_DB_URL}/expenses/${userId}.json`;
 
     try {
       const response = await fetch(url);
@@ -34,7 +31,7 @@ const HomePage = () => {
           id: key,
           ...data[key],
         }));
-        setExpenses(loadedExpenses.reverse());
+        dispatch(expenseActions.setExpenses(loadedExpenses.reverse()));
       }
     } catch (error) {
       alert(error.message || "Failed to fetch expenses!");
@@ -42,9 +39,9 @@ const HomePage = () => {
   };
 
   useEffect(() => {
-    if (!authCtx.token) return;
+    if (!token) return;
     fetchExpenses();
-  }, [authCtx.token]);
+  }, [token]);
 
   const addExpenseHandler = async (event) => {
     event.preventDefault();
@@ -64,9 +61,7 @@ const HomePage = () => {
       category: enteredCategory,
     };
 
-    const userKey = getUserKey();
-    const url = `${FIREBASE_DB_URL}/expenses/${userKey}.json`;
-
+    const url = `${FIREBASE_DB_URL}/expenses/${userId}.json`;
     setIsLoading(true);
 
     try {
@@ -84,10 +79,7 @@ const HomePage = () => {
         throw new Error(data.error || "Failed to add expense!");
       }
 
-      setExpenses((prevExpenses) => [
-        { id: data.name, ...newExpense },
-        ...prevExpenses,
-      ]);
+      dispatch(expenseActions.addExpense({ id: data.name, ...newExpense }));
 
       amountInputRef.current.value = "";
       descriptionInputRef.current.value = "";
@@ -100,8 +92,7 @@ const HomePage = () => {
   };
 
   const deleteExpenseHandler = async (id) => {
-    const userKey = getUserKey();
-    const url = `${FIREBASE_DB_URL}/expenses/${userKey}/${id}.json`;
+    const url = `${FIREBASE_DB_URL}/expenses/${userId}/${id}.json`;
 
     try {
       const response = await fetch(url, {
@@ -112,10 +103,7 @@ const HomePage = () => {
         throw new Error("Failed to delete expense!");
       }
 
-      setExpenses((prevExpenses) =>
-        prevExpenses.filter((expense) => expense.id !== id)
-      );
-      console.log("Expense successfuly deleted");
+      dispatch(expenseActions.deleteExpense(id));
     } catch (error) {
       alert(error.message || "Failed to delete expense!");
     }
@@ -148,14 +136,13 @@ const HomePage = () => {
     }
 
     const updatedExpense = {
+      id: editingId,
       amount: Number(enteredAmount),
       description: enteredDescription,
       category: enteredCategory,
     };
 
-    const userKey = getUserKey();
-    const url = `${FIREBASE_DB_URL}/expenses/${userKey}/${editingId}.json`;
-
+    const url = `${FIREBASE_DB_URL}/expenses/${userId}/${editingId}.json`;
     setIsLoading(true);
 
     try {
@@ -171,11 +158,7 @@ const HomePage = () => {
         throw new Error("Failed to update expense!");
       }
 
-      setExpenses((prevExpenses) =>
-        prevExpenses.map((expense) =>
-          expense.id === editingId ? { id: editingId, ...updatedExpense } : expense
-        )
-      );
+      dispatch(expenseActions.updateExpense(updatedExpense));
 
       setEditingId(null);
       amountInputRef.current.value = "";
@@ -256,6 +239,10 @@ const HomePage = () => {
 
         <div className={classes.expenseCard}>
           <h2>Your Expenses</h2>
+
+          {totalAmount > 10000 && (
+            <button className={classes.addBtn}>Activate Premium</button>
+          )}
 
           {expenses.length === 0 ? (
             <p className={classes.emptyText}>No expenses added yet.</p>
