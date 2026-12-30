@@ -9,6 +9,12 @@ body {
   background-color: #f8f9fc;
   color: #222;
   min-height: 100vh;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+body.dark {
+  background-color: #121212;
+  color: #f1f1f1;
 }
 
 #root {
@@ -18,4 +24,9 @@ body {
 .app {
   min-height: 100vh;
   background-color: #f8f9fc;
+  transition: background-color 0.2s ease;
+}
+
+.app.dark {
+  background-color: #121212;
 }

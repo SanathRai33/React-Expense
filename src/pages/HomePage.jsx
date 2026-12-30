@@ -1,7 +1,9 @@
 import { useState, useRef, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { expenseActions } from "../store/expenses";
+import { themeActions } from "../store/theme";
 import classes from "./HomePage.module.css";
+import { CSVLink } from 'react-csv'
 
 const FIREBASE_DB_URL = import.meta.env.VITE_FIREBASE_DB_URL;
 
@@ -18,6 +20,7 @@ const HomePage = () => {
   const userId = useSelector((state) => state.auth.userId);
   const expenses = useSelector((state) => state.expenses.items);
   const totalAmount = useSelector((state) => state.expenses.totalAmount);
+  const { isDark, isPremiumActivated } = useSelector((state) => state.theme);
 
   const fetchExpenses = async () => {
     const url = `${FIREBASE_DB_URL}/expenses/${userId}.json`;
@@ -171,8 +174,23 @@ const HomePage = () => {
     }
   };
 
+  const activatePremiumHandler = () => {
+    dispatch(themeActions.activatePremium());
+  };
+
+  const toggleThemeHandler = () => {
+    dispatch(themeActions.toggleTheme());
+  };
+
+  const headers = [
+    // { label: "ID", key: "id" },
+    { label: "Category", key: "category" },
+    { label: "Description", key: "description" },
+    { label: "Amount", key: "amount" },
+  ]
+
   return (
-    <div className={classes.homePage}>
+    <div className={`${classes.homePage} ${isDark ? classes.dark : ""}`}>
       <div className={classes.mainContainer}>
         <div className={classes.expenseCard}>
           <h2>{editingId ? "Edit Expense" : "Add Expense"}</h2>
@@ -238,11 +256,29 @@ const HomePage = () => {
         </div>
 
         <div className={classes.expenseCard}>
-          <h2>Your Expenses</h2>
+          <div className={classes.expenseHeader}>
+            <h2>Your Expenses</h2>
+            {totalAmount > 10000 && !isPremiumActivated && (
+              <button
+                className={classes.premiumBtn}
+                onClick={activatePremiumHandler}
+              >
+                Activate Premium
+              </button>
+            )}
 
-          {totalAmount > 10000 && (
-            <button className={classes.addBtn}>Activate Premium</button>
-          )}
+            {isPremiumActivated && (
+              <div className={classes.premiumControls}>
+                <CSVLink data={expenses} headers={headers} filename="expenses.csv" className={classes.csvBtn}>Download by CSV</CSVLink>
+                <button
+                  className={classes.themeBtn}
+                  onClick={toggleThemeHandler}
+                >
+                  {isDark ? "Light Theme" : "Dark Theme"}
+                </button>
+              </div>
+            )}
+          </div>
 
           {expenses.length === 0 ? (
             <p className={classes.emptyText}>No expenses added yet.</p>

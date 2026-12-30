@@ -1,6 +1,12 @@
 .homePage {
   min-height: calc(100vh - 60px);
   background-color: #f8f9fc;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.homePage.dark {
+  background-color: #121212;
+  color: #f1f1f1;
 }
 
 .mainContainer {
@@ -15,12 +21,88 @@
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
   padding: 1.5rem;
   margin-bottom: 1.5rem;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.homePage.dark .expenseCard {
+  background-color: #1e1e1e;
+  color: #f1f1f1;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
 }
 
 .expenseCard h2 {
   font-size: 1.2rem;
   margin-bottom: 1rem;
   color: #222;
+}
+
+.homePage.dark .expenseCard h2 {
+  color: #f1f1f1;
+}
+
+.expenseHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.expenseHeader h2 {
+  margin-bottom: 0;
+}
+
+.premiumControls {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.premiumBtn {
+  background-color: #f59e0b;
+  color: #ffffff;
+  border: none;
+  border-radius: 20px;
+  padding: 0.45rem 1.1rem;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.premiumBtn:hover {
+  background-color: #d97706;
+}
+
+.csvBtn {
+  background-color: #10b981;
+  color: #ffffff;
+  border: none;
+  border-radius: 20px;
+  padding: 0.4rem 1rem;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+
+.csvBtn:hover {
+  background-color: #059669;
+}
+
+.themeBtn {
+  background-color: #3b82f6;
+  color: #ffffff;
+  border: none;
+  border-radius: 20px;
+  padding: 0.4rem 1rem;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.85rem;
+}
+
+.themeBtn:hover {
+  background-color: #2563eb;
 }
 
 .expenseForm {
@@ -42,6 +124,10 @@
   color: #444;
 }
 
+.homePage.dark .field label {
+  color: #cbd5e1;
+}
+
 .field input,
 .field select {
   padding: 0.5rem 0.6rem;
@@ -49,6 +135,14 @@
   border-radius: 4px;
   font: inherit;
   background-color: #ffffff;
+  color: #222;
+}
+
+.homePage.dark .field input,
+.homePage.dark .field select {
+  background-color: #2a2a2a;
+  border-color: #444;
+  color: #f1f1f1;
 }
 
 .addBtn {
@@ -79,6 +173,12 @@
   font: inherit;
 }
 
+.homePage.dark .cancelBtn {
+  background-color: transparent;
+  color: #f87171;
+  border-color: #f87171;
+}
+
 .cancelBtn:hover {
   background-color: #fdf2f2;
 }
@@ -87,6 +187,10 @@
   grid-column: 1 / -1;
   color: #555;
   font-style: italic;
+}
+
+.homePage.dark .loadingText {
+  color: #cbd5e1;
 }
 
 .expenseList {
@@ -106,6 +210,11 @@
   background-color: #fafafa;
 }
 
+.homePage.dark .expenseItem {
+  border-color: #333;
+  background-color: #262626;
+}
+
 .expenseItemLeft {
   display: flex;
   flex-direction: column;
@@ -123,9 +232,18 @@
   width: fit-content;
 }
 
+.homePage.dark .expenseCategory {
+  color: #c4b5fd;
+  background-color: #3b2a6b;
+}
+
 .expenseDescription {
   font-size: 0.95rem;
   color: #222;
+}
+
+.homePage.dark .expenseDescription {
+  color: #e2e8f0;
 }
 
 .expenseItemRight {
@@ -160,6 +278,12 @@
   background-color: #e9d5ff;
 }
 
+.homePage.dark .editBtn {
+  background-color: #3b2a6b;
+  color: #ddd6fe;
+  border-color: #6d28d9;
+}
+
 .deleteBtn {
   background-color: #fdecec;
   color: #d9534f;
@@ -175,8 +299,18 @@
   background-color: #fbd5d5;
 }
 
+.homePage.dark .deleteBtn {
+  background-color: #451a1a;
+  color: #fca5a5;
+  border-color: #7f1d1d;
+}
+
 .emptyText {
   color: #666;
   font-size: 0.9rem;
   font-style: italic;
+}
+
+.homePage.dark .emptyText {
+  color: #94a3b8;
 }

@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useSelector } from "react-redux";
 import { Routes, Route, Navigate } from "react-router-dom";
 import AuthForm from "./components/Auth/AuthForm";
@@ -9,9 +10,18 @@ import "./App.css";
 
 function App() {
   const isLoggedIn = useSelector((state) => state.auth.isAuthenticated);
+  const isDark = useSelector((state) => state.theme.isDark);
+
+  useEffect(() => {
+    if (isDark) {
+      document.body.classList.add("dark");
+    } else {
+      document.body.classList.remove("dark");
+    }
+  }, [isDark]);
 
   return (
-    <div className="app">
+    <div className={`app ${isDark ? "dark" : ""}`}>
       {isLoggedIn && <Navbar />}
 
       <Routes>
